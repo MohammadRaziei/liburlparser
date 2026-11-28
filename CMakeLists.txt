@@ -218,6 +218,11 @@ if(DEFINED PYTHON_PROJECT_NAME)
         set(NB_ABI_ARGS)
     endif()
 
+    # FREE_THREADED declares the module safe to import on a free-threaded (3.13t+) interpreter, so
+    # importing it does not turn the GIL back on. nanobind ignores it on a regular build, and drops
+    # STABLE_ABI on a free-threaded one (no abi3 wheel exists there): those get a per-version wheel.
+    list(APPEND NB_ABI_ARGS FREE_THREADED)
+
     # We are now ready to compile the actual extension module
     nanobind_add_module(
             # Name of the extension
