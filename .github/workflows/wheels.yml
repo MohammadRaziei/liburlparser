@@ -47,7 +47,8 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # windows-11-arm builds native Windows Arm64 wheels (win_arm64)
+        os: [ubuntu-latest, macos-latest, windows-latest, windows-11-arm]
 
     steps:
     - uses: actions/checkout@v4
