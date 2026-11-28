@@ -6,71 +6,70 @@ on:
   pull_request:
     branches: [ master ]
 
+permissions:
+  contents: read
+
 env:
   FORCE_COLOR: 3
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A literal prefix, not github.workflow: when the orchestrator calls this file, github.workflow is the
+  # caller's name, and the called cmake.yml would land in the same group. A tag build is never cancelled.
+  group: wheels-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
 jobs:
   build_sdist:
     name: Build SDist
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
-    - uses: actions/setup-python@v5
+    - uses: astral-sh/setup-uv@v10.4.0
       with:
-        python-version: "3.11"
-        cache: "pip"
-
-#    - name: Ruff Check
-#      run: pipx run ruff check .
+        enable-cache: false
 
     - name: Build SDist
-      run: pipx run build --sdist
+      run: uv build --sdist
 
     - name: Check metadata
-      run: pipx run twine check dist/*
+      run: uvx twine check dist/*
 
-    - uses: actions/upload-artifact@v4
+    # `pip install` from PyPI on a platform without a wheel builds from this SDist, so a file missing from
+    # it must fail here and not for the first user.
+    - name: Build a wheel from the SDist
+      run: uv build --wheel --out-dir "$RUNNER_TEMP/sdist-wheel" dist/*.tar.gz
+
+    - uses: actions/upload-artifact@v7
       with:
         name: wheelhouse-sdist
         path: dist/*.tar.gz
-        overwrite: true
-
+        if-no-files-found: error
 
   build_wheels:
     name: Wheels on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
     strategy:
-      fail-fast: true
+      # One broken platform must not hide the state of the others.
+      fail-fast: false
       matrix:
         # The *-arm runners build and test native Arm64 wheels: manylinux/musllinux aarch64 on
         # ubuntu-24.04-arm, win_arm64 on windows-11-arm. macos-latest is Apple Silicon (universal2).
         os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest, windows-11-arm]
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
+    # What gets built (Python versions, abi3, macOS archs and deployment target, uv as the build frontend,
+    # the test command, the Windows repair step) lives in pyproject.toml under [tool.cibuildwheel], so the
+    # same wheels come out of a local `cibuildwheel` run.
     - name: Build wheels
-      uses: pypa/cibuildwheel@v4.2.1
-      env:
-        MACOSX_DEPLOYMENT_TARGET: "10.13"
-        CIBW_ARCHS_MACOS: universal2
-        # 3.10-3.11: normal per-version build (nanobind has no stable-ABI
-        # support below 3.12, it silently builds a regular extension there,
-        # see CMakeLists.txt). 3.12: built once, tagged cp312-abi3 via
-        # SKBUILD_WHEEL_PY_API, and that single wheel covers every newer
-        # interpreter too - so 3.13+ is skipped here to avoid building a
-        # redundant duplicate wheel.
-        CIBW_ENVIRONMENT_CP312: "SKBUILD_WHEEL_PY_API=cp312"
-        # Disable building PyPy wheels on all platforms
-        CIBW_SKIP: pp*
+      uses: pypa/cibuildwheel@v4.3.5
 
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       with:
         name: wheelhouse-${{ matrix.os }}
         path: wheelhouse/*.whl
-        overwrite: false
+        if-no-files-found: error

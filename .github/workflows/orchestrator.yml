@@ -6,16 +6,22 @@ on:
     branches: [ master ]
     tags: [ "v*" ]
 
+# Read-only by default; the two jobs that create the release ask for write access themselves.
+permissions:
+  contents: read
+
 jobs:
   init:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     outputs:
       release_name: ${{ steps.init.outputs.release_name }}
       is_tag: ${{ steps.init.outputs.is_tag }}
       version_string: ${{ steps.init.outputs.version_string }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Initalize
         id: init
@@ -24,13 +30,13 @@ jobs:
         run: |
           export version_string="$(python version.py | tr -d '\n')"
           echo "version_string=${version_string}" | tee -a "$GITHUB_OUTPUT"
-          if [[ "${{ github.ref }}" =~ ^refs/tags/v.*$ ]]; then
+          if [[ "${GITHUB_REF}" =~ ^refs/tags/v.*$ ]]; then
             TAG_NAME="${GITHUB_REF#refs/tags/}"
             [[ "${version_string}" == "${GITHUB_REF#refs/tags/v}" ]] || (echo "❌ Version mismatch!" && exit 1)
             export release_name="$TAG_NAME"
             export is_tag="true"
           else
-            gh api repos/${{ github.repository }}/releases/tags/__beta__ --jq '.assets[].id' 2>/dev/null | xargs -r -I {} gh api repos/${{ github.repository }}/releases/assets/{} -X DELETE 2>/dev/null || true
+            gh api "repos/${GITHUB_REPOSITORY}/releases/tags/__beta__" --jq '.assets[].id' 2>/dev/null | xargs -r -I {} gh api "repos/${GITHUB_REPOSITORY}/releases/assets/{}" -X DELETE 2>/dev/null || true
             export release_name="__beta__"
             export is_tag="false"
           fi
@@ -40,7 +46,7 @@ jobs:
 
 
       - name: Initialize release body
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.init.outputs.release_name }}
           name: ${{ steps.init.outputs.release_name }}
@@ -59,11 +65,14 @@ jobs:
 
 
   release-wheels:
-    needs: [wheel,init]
+    # cmake (the C++ and Python tests) gates the release too: nothing is published from a red build.
+    needs: [wheel, cmake, init]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Download all artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: wheelhouse-*
           path: dist
@@ -73,7 +82,7 @@ jobs:
         run: ls -la dist
 
       - name: create release body
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.init.outputs.release_name }}
           name: ${{ needs.init.outputs.release_name }}
@@ -100,16 +109,16 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Download documentation artifact
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         name: cmake-documentation
         path: ./pages
 
     - name: Download coverage artifact
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         name: cmake-coverage-report
         path: ./pages/coverage
@@ -130,13 +139,13 @@ jobs:
       run: find pages -maxdepth 2
 
     - name: Setup Pages
-      uses: actions/configure-pages@v4
+      uses: actions/configure-pages@v6
 
     - name: Upload artifact
-      uses: actions/upload-pages-artifact@v3
+      uses: actions/upload-pages-artifact@v5
       with:
         path: ./pages
 
     - name: Deploy to GitHub Pages
       id: deployment
-      uses: actions/deploy-pages@v4
+      uses: actions/deploy-pages@v5

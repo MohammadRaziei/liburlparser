@@ -1,5 +1,6 @@
 [build-system]
-requires = ["scikit-build-core>=0.3.3", "nanobind>=1.4.0"]
+# nanobind >= 2.2: STABLE_ABI in linked mode (CMakeLists.txt); scikit-build-core >= 0.11: wheel.py-api.
+requires = ["scikit-build-core>=0.11", "nanobind>=2.2"]
 build-backend = "scikit_build_core.build"
 
 
@@ -26,7 +27,7 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
 ]
 [project.optional-dependencies]
-test = ["pytest-xdist"]
+test = ["pytest", "pytest-xdist"]
 
 [project.scripts]
 liburlparser = "liburlparser.__main__:cli"
@@ -37,16 +38,18 @@ liburlparser = "liburlparser.__main__:cli"
 "Document" = "https://mohammadraziei.github.io/liburlparser/latest"
 
 [tool.cibuildwheel]
-# No more split-mode STABLE_ABI, so no single abi3 wheel covers every
-# Python. 3.10/3.11: normal per-version build (nanobind's linked-mode
-# STABLE_ABI has no effect below 3.12, per CMakeLists.txt). 3.12: built
-# once and tagged cp312-abi3 via SKBUILD_WHEEL_PY_API (set per-build in
-# .github/workflows, see ctoon for the same pattern) - that single wheel
-# covers every newer interpreter too.
+# 3.10/3.11: one wheel per version. 3.12+: one cp312-abi3 wheel covers every newer interpreter (see
+# `wheel.py-api` under [tool.scikit-build]), so 3.13+ is not built separately.
 build = ["cp310-*", "cp311-*", "cp312-*"]
+# uv creates the build and test environments (faster than pip, and the same tool the CI uses elsewhere).
+build-frontend = "build[uv]"
 test-command = "pytest {project}/tests -k \"not test_cli_subprocess\""
 test-extras = ["test"]
 test-skip = ["*universal2:arm64"]
+
+[tool.cibuildwheel.macos]
+archs = ["universal2"]
+environment = { MACOSX_DEPLOYMENT_TARGET = "10.13" }
 
 [tool.cibuildwheel.windows]
 # The wheel carries urlparser.dll itself (liburlparser/sdk/bin, found at import by os.add_dll_directory), so delvewheel
@@ -58,6 +61,9 @@ repair-wheel-command = "delvewheel repair --no-dll urlparser.dll -w {dest_dir} {
 [tool.scikit-build]
 # Ensure we see output if something fails
 build.verbose = true
+# Stable ABI from 3.12 on: the extension is tagged cp312-abi3 and works on every newer Python. Older interpreters
+# (3.10, 3.11) get a regular per-version wheel, as scikit-build-core ignores py-api below the named version.
+wheel.py-api = "cp312"
 # Minimum CMake version check
 cmake.version = ">=3.15"
 

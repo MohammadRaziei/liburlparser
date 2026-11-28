@@ -6,34 +6,38 @@ on:
   pull_request:
     branches: [ master ]
 
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
+    timeout-minutes: 60
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
 
     runs-on: ${{ matrix.os }}
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
 
     - name: Set up Python
-      uses: actions/setup-python@v6
+      uses: actions/setup-python@v7
       with:
         python-version: "3.11"
-        cache: "pip"
+
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v10.4.0
+      with:
+        cache-dependency-glob: requirements-dev.txt
 
     - name: Install python deps
-      run: pip install -r requirements-dev.txt
+      run: uv pip install --system -r requirements-dev.txt
 
-    - name: Build Project
-      uses: threeal/cmake-action@v2.1.0
-      with:
-        build-dir: build
-        options: |
-          CMAKE_BUILD_TYPE=Release
-          BUILD_PYTHON=ON
+    - name: Configure CMake
+      run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_PYTHON=ON
 
     - name: Build
       run: cmake --build build -j4 --config Release
@@ -50,7 +54,7 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
 
     - name: Setup cmake
       uses: jwlawson/actions-setup-cmake@v2
@@ -63,13 +67,17 @@ jobs:
         sudo apt-get install -y doxygen graphviz
 
     - name: Set up Python
-      uses: actions/setup-python@v6
+      uses: actions/setup-python@v7
       with:
         python-version: "3.11"
-        cache: "pip"
+
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v10.4.0
+      with:
+        cache-dependency-glob: requirements-dev.txt
 
     - name: Install python deps
-      run: pip install -r requirements-dev.txt
+      run: uv pip install --system -r requirements-dev.txt
 
     - name: Configure CMake
       run: |
@@ -97,7 +105,7 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
 
     - name: Setup cmake
       uses: jwlawson/actions-setup-cmake@v2
@@ -105,13 +113,17 @@ jobs:
         cmake-version: '3.28.x'
 
     - name: Set up Python
-      uses: actions/setup-python@v6
+      uses: actions/setup-python@v7
       with:
         python-version: "3.11"
-        cache: "pip"
+
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v10.4.0
+      with:
+        cache-dependency-glob: requirements-dev.txt
 
     - name: Install python dependencies
-      run: pip install -r requirements-dev.txt
+      run: uv pip install --system -r requirements-dev.txt
 
     - name: Install coverage tools
       run: |
@@ -127,7 +139,7 @@ jobs:
       run: cmake --build build --target urlparser_coverage
 
     - name: Upload coverage to Codecov
-      uses: codecov/codecov-action@v5
+      uses: codecov/codecov-action@v7
       with:
         files: build/coverage/total/coverage.lcov
         flags: unittests
