@@ -43,7 +43,6 @@ liburlparser = "liburlparser.__main__:cli"
 build = ["cp310-*", "cp311-*", "cp312-*"]
 test-command = "pytest {project}/tests -k \"not test_cli_subprocess\""
 test-extras = ["test"]
-test-skip = ["*universal2:arm64"]
 
 [tool.cibuildwheel.macos]
 archs = ["universal2"]
