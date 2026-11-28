@@ -262,7 +262,7 @@ For build systems that prefer plain paths over the target, `find_package` also s
 | `urlparser_LIB_PATH`     | full path of the compiled library (`liburlparser.so`, `.dylib`, `urlparser.lib`, ...) |
 | `urlparser_INCLUDE_PATH` | directory containing `urlparser.h`                                 |
 
-The pip package ships the C++ core as a **shared** library (`liburlparser/lib/`), so every C++ package that links it
+The pip package ships the C++ core as a **shared** library (`liburlparser/sdk/lib/`, next to `sdk/include/` and `sdk/bin/`), so every C++ package that links it
 shares one copy at run time. Public symbols are marked `URLPARSER_API`. From FetchContent or `add_subdirectory()` you
 get a static library, unless you pass `-DURLPARSER_SHARED=ON`. If you do not need the Public Suffix List
 (`hostname::suffix()` and friends), `-DURLPARSER_PSL=OFF` drops about 340 KB and the download.

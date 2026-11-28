@@ -49,7 +49,7 @@ test-extras = ["test"]
 test-skip = ["*universal2:arm64"]
 
 [tool.cibuildwheel.windows]
-# The wheel carries urlparser.dll itself (liburlparser/lib, found at import by os.add_dll_directory), so delvewheel
+# The wheel carries urlparser.dll itself (liburlparser/sdk/bin, found at import by os.add_dll_directory), so delvewheel
 # must not look for it on PATH (it fails with "Unable to find library: urlparser.dll"); it still vendors the rest.
 repair-wheel-command = "delvewheel repair --no-dll urlparser.dll -w {dest_dir} {wheel}"
 # build-verbosity = 1
@@ -68,8 +68,8 @@ cmake.version = ">=3.15"
 wheel.packages = ["src/bindings/python/liburlparser"]
 
 # Ensure that the Python package installed is the optimized version, not the Debug version.
-# URLPARSER_SHARED=ON: the wheel ships liburlparser.so/.dylib/.dll in liburlparser/lib/ next to the
-# Python extension (RPATH $ORIGIN/lib; os.add_dll_directory on Windows). CMakeLists.txt already
+# URLPARSER_SHARED=ON: the wheel ships liburlparser.so/.dylib/.dll in liburlparser/sdk/lib/ (sdk/bin on
+# Windows) next to the Python extension (RPATH $ORIGIN/sdk/lib; os.add_dll_directory on Windows). CMakeLists.txt already
 # defaults it to ON for the wheel build; it is spelled out here so it cannot flip silently.
 cmake.args = [
     "-DCMAKE_BUILD_TYPE=Release",

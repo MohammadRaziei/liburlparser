@@ -135,14 +135,15 @@ embed_file_as_string(
 # --- C++ core library (static) ---
 # Built in every mode (including scikit-build), so the Python extension
 # links the very same library that gets shipped to C++ consumers.
-# Install layout: the wheel carries include/, lib/ and cmake/ inside the
-# `liburlparser` package (nanobind/pybind11 pattern, see get_cmake_dir() in
-# the Python package); a plain `cmake --install` uses the usual prefix layout.
+# Install layout: the wheel carries an SDK inside the `liburlparser` package,
+# `liburlparser/sdk/{bin,include,lib}` - the shape of an install prefix, the same as
+# httpp's wheel (see get_cmake_dir() in the Python package); a plain
+# `cmake --install` uses the usual prefix layout.
 if(URLPARSER_SKBUILD)
-    set(_urlparser_lib_dest   liburlparser/lib)
-    set(_urlparser_bin_dest   liburlparser/lib)   # a Windows DLL sits beside its import library
-    set(_urlparser_inc_dest   liburlparser/include)
-    set(_urlparser_cmake_dest liburlparser/cmake)
+    set(_urlparser_lib_dest   liburlparser/sdk/lib)
+    set(_urlparser_bin_dest   liburlparser/sdk/bin)   # the Windows DLL; its import library stays in sdk/lib
+    set(_urlparser_inc_dest   liburlparser/sdk/include)
+    set(_urlparser_cmake_dest liburlparser/sdk/lib/cmake/liburlparser)
 else()
     set(_urlparser_lib_dest   lib)
     set(_urlparser_bin_dest   bin)
@@ -232,12 +233,12 @@ if(DEFINED PYTHON_PROJECT_NAME)
 
     if(URLPARSER_SHARED)
         # In the wheel the module sits in liburlparser/ and the library in
-        # liburlparser/lib/ (see _urlparser_lib_dest). On Windows there is no rpath:
-        # liburlparser/__init__.py adds that directory with os.add_dll_directory().
+        # liburlparser/sdk/lib/ (see _urlparser_lib_dest). On Windows there is no rpath:
+        # liburlparser/__init__.py adds liburlparser/sdk/bin with os.add_dll_directory().
         if(APPLE)
-            set_target_properties(${NB_MODULE} PROPERTIES INSTALL_RPATH "@loader_path/lib")
+            set_target_properties(${NB_MODULE} PROPERTIES INSTALL_RPATH "@loader_path/sdk/lib")
         elseif(UNIX)
-            set_target_properties(${NB_MODULE} PROPERTIES INSTALL_RPATH "$ORIGIN/lib")
+            set_target_properties(${NB_MODULE} PROPERTIES INSTALL_RPATH "$ORIGIN/sdk/lib")
         endif()
     endif()
 
