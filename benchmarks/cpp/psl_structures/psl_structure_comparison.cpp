@@ -674,22 +674,22 @@ int main(int argc, char** argv) {
 
     auto t0 = std::chrono::steady_clock::now();
     for (int r = 0; r < reps; ++r)
-        for (auto& d : domains) sink += suffix_of_hash(hash_table, d).size();
+        for (auto& d : domains) sink = sink + (suffix_of_hash(hash_table, d).size());
     auto t1 = std::chrono::steady_clock::now();
     for (int r = 0; r < reps; ++r)
-        for (auto& d : domains) sink += suffix_of_trie(trie, d).size();
+        for (auto& d : domains) sink = sink + (suffix_of_trie(trie, d).size());
     auto t2 = std::chrono::steady_clock::now();
     for (int r = 0; r < reps; ++r)
-        for (auto& d : domains) sink += suffix_of_trie(trie_dense, d).size();
+        for (auto& d : domains) sink = sink + (suffix_of_trie(trie_dense, d).size());
     auto t3 = std::chrono::steady_clock::now();
     for (int r = 0; r < reps; ++r)
-        for (auto& d : domains) sink += suffix_of_ankerl(bucketed, d).size();
+        for (auto& d : domains) sink = sink + (suffix_of_ankerl(bucketed, d).size());
     auto t4 = std::chrono::steady_clock::now();
     for (int r = 0; r < reps; ++r)
-        for (auto& d : domains) sink += suffix_of_ankerl_owned(bucketed, d).size();  // copies d in (by value)
+        for (auto& d : domains) sink = sink + (suffix_of_ankerl_owned(bucketed, d).size());  // copies d in (by value)
     auto t5 = std::chrono::steady_clock::now();
     for (int r = 0; r < reps; ++r)
-        for (auto& d : domains) sink += suffix_of_sv(bucketed_sv, d).size();  // copies d in (by value)
+        for (auto& d : domains) sink = sink + (suffix_of_sv(bucketed_sv, d).size());  // copies d in (by value)
     auto t6 = std::chrono::steady_clock::now();
 
     double hash_s = std::chrono::duration<double>(t1 - t0).count();

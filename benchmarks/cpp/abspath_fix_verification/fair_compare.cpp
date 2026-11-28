@@ -22,7 +22,7 @@ int main() {
                     urlparser_old::url parsed(u);
                     auto p = parsed.protocol(); auto h = parsed.host_text();
                     auto path = parsed.abspath(); auto q = parsed.query(); auto frag = parsed.fragment();
-                    sink += p.size() + h.size() + path.size() + q.size() + frag.size();
+                    sink = sink + (p.size() + h.size() + path.size() + q.size() + frag.size());
                 } catch (...) {}
             }
     };
@@ -33,7 +33,7 @@ int main() {
                     urlparser::url parsed(u);
                     auto p = parsed.protocol(); auto h = parsed.host_text();
                     const auto& path = parsed.abspath(); auto q = parsed.query(); auto frag = parsed.fragment();
-                    sink += p.size() + h.size() + path.size() + q.size() + frag.size();
+                    sink = sink + (p.size() + h.size() + path.size() + q.size() + frag.size());
                 } catch (...) {}
             }
     };
@@ -44,7 +44,7 @@ int main() {
                 if (!result) continue;
                 auto p = result->get_protocol(); auto h = result->get_host();
                 auto path = result->get_pathname(); auto q = result->get_search(); auto frag = result->get_hash();
-                sink += p.size() + h.size() + path.size() + q.size() + frag.size();
+                sink = sink + (p.size() + h.size() + path.size() + q.size() + frag.size());
             }
     };
 

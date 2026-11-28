@@ -1,0 +1,14 @@
+version: 2
+updates:
+  # Every action in .github/workflows is pinned to a full commit SHA (with the version as a trailing comment).
+  # Dependabot keeps those pins current and rewrites both the SHA and the comment.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # Skip releases younger than a week, so a compromised or broken release is likely caught before it is used.
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ["*"]

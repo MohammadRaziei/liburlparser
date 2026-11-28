@@ -282,7 +282,7 @@ int main() {
         for (int rep = 0; rep < URLPARSER_BENCH_REPEATS; rep++) {
             for (const auto& h : idna_hosts) {
                 auto r = urlparser::idna::to_ascii(h);
-                g_sink += r.size();
+                g_sink = g_sink + (r.size());
                 ops++; bytes += static_cast<double>(h.size());
             }
         }
@@ -296,7 +296,7 @@ int main() {
         for (int rep = 0; rep < URLPARSER_BENCH_REPEATS; rep++) {
             for (const auto& h : idna_hosts) {
                 auto r = ada::idna::to_ascii(h);
-                g_sink += r.size();
+                g_sink = g_sink + (r.size());
                 ops++; bytes += static_cast<double>(h.size());
             }
         }
@@ -325,7 +325,7 @@ int main() {
         for (int rep = 0; rep < URLPARSER_BENCH_REPEATS; rep++) {
             for (const auto& s : encoded) {
                 auto r = urlparser::percent_codec::decode(s);
-                g_sink += r.size();
+                g_sink = g_sink + (r.size());
                 ops++; bytes += static_cast<double>(s.size());
             }
         }
@@ -339,7 +339,7 @@ int main() {
         for (int rep = 0; rep < URLPARSER_BENCH_REPEATS; rep++) {
             for (const auto& s : raw) {
                 auto r = urlparser::percent_codec::encode(s);
-                g_sink += r.size();
+                g_sink = g_sink + (r.size());
                 ops++; bytes += static_cast<double>(s.size());
             }
         }
@@ -376,14 +376,14 @@ int main() {
         for (int rep = 0; rep < URLPARSER_BENCH_WARMUP_REPS; rep++)
             for (const auto& g : git_urls) {
                 urlparser::git_url gu(g);
-                g_sink += gu.as_url().host_text().size();
+                g_sink = g_sink + (gu.as_url().host_text().size());
             }
         long ops = 0; double bytes = 0;
         double t0 = now_seconds();
         for (int rep = 0; rep < URLPARSER_BENCH_REPEATS; rep++) {
             for (const auto& g : git_urls) {
                 urlparser::git_url gu(g);
-                g_sink += gu.as_url().host_text().size();
+                g_sink = g_sink + (gu.as_url().host_text().size());
                 ops++; bytes += static_cast<double>(g.size());
             }
         }
@@ -409,14 +409,14 @@ int main() {
         for (int rep = 0; rep < URLPARSER_BENCH_WARMUP_REPS; rep++)
             for (const auto& [base, ref] : cases) {
                 auto r = urlparser::resolve(base, ref);
-                g_sink += r.size();
+                g_sink = g_sink + (r.size());
             }
         long ops = 0; double bytes = 0;
         double t0 = now_seconds();
         for (int rep = 0; rep < URLPARSER_BENCH_REPEATS; rep++) {
             for (const auto& [base, ref] : cases) {
                 auto r = urlparser::resolve(base, ref);
-                g_sink += r.size();
+                g_sink = g_sink + (r.size());
                 ops++; bytes += static_cast<double>(base.size() + ref.size());
             }
         }
@@ -426,7 +426,7 @@ int main() {
         for (int rep = 0; rep < URLPARSER_BENCH_WARMUP_REPS; rep++)
             for (const auto& [base, ref] : cases) {
                 auto b = ada::parse(base);
-                if (b) { auto r = ada::parse(ref, &*b); if (r) g_sink += r->get_href().size(); }
+                if (b) { auto r = ada::parse(ref, &*b); if (r) g_sink = g_sink + (r->get_href().size()); }
             }
         ops = 0; bytes = 0;
         t0 = now_seconds();
@@ -435,7 +435,7 @@ int main() {
                 auto b = ada::parse(base);
                 if (b) {
                     auto r = ada::parse(ref, &*b);
-                    if (r) { g_sink += r->get_href().size(); ops++; }
+                    if (r) { g_sink = g_sink + (r->get_href().size()); ops++; }
                 }
                 bytes += static_cast<double>(base.size() + ref.size());
             }
@@ -462,14 +462,14 @@ int main() {
         for (int rep = 0; rep < URLPARSER_BENCH_WARMUP_REPS; rep++)
             for (const auto& h : hosts) {
                 urlparser::url u(h);
-                g_sink += u.normalized().size();
+                g_sink = g_sink + (u.normalized().size());
             }
         long ops = 0; double bytes = 0;
         double t0 = now_seconds();
         for (int rep = 0; rep < URLPARSER_BENCH_REPEATS; rep++) {
             for (const auto& h : hosts) {
                 urlparser::url u(h);
-                g_sink += u.normalized().size();
+                g_sink = g_sink + (u.normalized().size());
                 ops++; bytes += static_cast<double>(h.size());
             }
         }
@@ -479,14 +479,14 @@ int main() {
         for (int rep = 0; rep < URLPARSER_BENCH_WARMUP_REPS; rep++)
             for (const auto& h : hosts) {
                 auto r = ada::parse(h);
-                if (r) g_sink += r->get_href().size();
+                if (r) g_sink = g_sink + (r->get_href().size());
             }
         ops = 0; bytes = 0;
         t0 = now_seconds();
         for (int rep = 0; rep < URLPARSER_BENCH_REPEATS; rep++) {
             for (const auto& h : hosts) {
                 auto r = ada::parse(h);
-                if (r) { g_sink += r->get_href().size(); ops++; }
+                if (r) { g_sink = g_sink + (r->get_href().size()); ops++; }
                 bytes += static_cast<double>(h.size());
             }
         }
@@ -518,14 +518,14 @@ int main() {
         for (int rep = 0; rep < URLPARSER_BENCH_WARMUP_REPS; rep++)
             for (const auto& u : urls_with_query) {
                 urlparser::url parsed(u);
-                g_sink += parsed.get_search_params().size();
+                g_sink = g_sink + (parsed.get_search_params().size());
             }
         long ops = 0; double bytes = 0;
         double t0 = now_seconds();
         for (int rep = 0; rep < URLPARSER_BENCH_REPEATS; rep++) {
             for (const auto& u : urls_with_query) {
                 urlparser::url parsed(u);
-                g_sink += parsed.get_search_params().size();
+                g_sink = g_sink + (parsed.get_search_params().size());
                 ops++; bytes += static_cast<double>(u.size());
             }
         }
@@ -535,7 +535,7 @@ int main() {
         for (int rep = 0; rep < URLPARSER_BENCH_WARMUP_REPS; rep++)
             for (const auto& u : urls_with_query) {
                 auto r = ada::parse(u);
-                if (r) { ada::url_search_params sp(r->get_search()); g_sink += sp.size(); }
+                if (r) { ada::url_search_params sp(r->get_search()); g_sink = g_sink + (sp.size()); }
             }
         ops = 0; bytes = 0;
         t0 = now_seconds();
@@ -544,7 +544,7 @@ int main() {
                 auto r = ada::parse(u);
                 if (r) {
                     ada::url_search_params sp(r->get_search());
-                    g_sink += sp.size();
+                    g_sink = g_sink + (sp.size());
                     ops++;
                 }
                 bytes += static_cast<double>(u.size());
@@ -567,13 +567,13 @@ int main() {
 
         for (int rep = 0; rep < URLPARSER_BENCH_WARMUP_REPS; rep++) {
             auto r = urlparser::build_search_params(pairs);
-            g_sink += r.size();
+            g_sink = g_sink + (r.size());
         }
         long ops = 0; double bytes = 0;
         double t0 = now_seconds();
         for (int rep = 0; rep < URLPARSER_BENCH_REPEATS; rep++) {
             auto r = urlparser::build_search_params(pairs);
-            g_sink += r.size();
+            g_sink = g_sink + (r.size());
             ops++;
             for (const auto& [k, v] : pairs) bytes += static_cast<double>(k.size() + v.size());
         }
@@ -583,14 +583,14 @@ int main() {
         for (int rep = 0; rep < URLPARSER_BENCH_WARMUP_REPS; rep++) {
             ada::url_search_params sp;
             for (const auto& [k, v] : pairs) sp.append(k, v);
-            g_sink += sp.to_string().size();
+            g_sink = g_sink + (sp.to_string().size());
         }
         ops = 0; bytes = 0;
         t0 = now_seconds();
         for (int rep = 0; rep < URLPARSER_BENCH_REPEATS; rep++) {
             ada::url_search_params sp;
             for (const auto& [k, v] : pairs) sp.append(k, v);
-            g_sink += sp.to_string().size();
+            g_sink = g_sink + (sp.to_string().size());
             ops++;
             for (const auto& [k, v] : pairs) bytes += static_cast<double>(k.size() + v.size());
         }
