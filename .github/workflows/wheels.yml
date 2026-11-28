@@ -47,8 +47,9 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        # windows-11-arm builds native Windows Arm64 wheels (win_arm64)
-        os: [ubuntu-latest, macos-latest, windows-latest, windows-11-arm]
+        # The *-arm runners build and test native Arm64 wheels: manylinux/musllinux aarch64 on
+        # ubuntu-24.04-arm, win_arm64 on windows-11-arm. macos-latest is Apple Silicon (universal2).
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest, windows-11-arm]
 
     steps:
     - uses: actions/checkout@v4
