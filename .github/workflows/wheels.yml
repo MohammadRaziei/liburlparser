@@ -62,9 +62,11 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    # What gets built (Python versions, abi3, macOS archs and deployment target, uv as the build frontend,
-    # the test command, the Windows repair step) lives in pyproject.toml under [tool.cibuildwheel], so the
-    # same wheels come out of a local `cibuildwheel` run.
+    # What gets built (Python versions, abi3, macOS archs and deployment target, the test command, the
+    # Windows repair step) lives in pyproject.toml under [tool.cibuildwheel], so the same wheels come out of
+    # a local `cibuildwheel` run. The default pip-based frontend is deliberate: build[uv] needs uv installed
+    # on the macOS and Windows hosts ("AssertionError: uv not found"), and the build time is dominated by
+    # compiling C++, not by environment setup.
     - name: Build wheels
       uses: pypa/cibuildwheel@v4.3.5
 

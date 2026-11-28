@@ -41,8 +41,6 @@ liburlparser = "liburlparser.__main__:cli"
 # 3.10/3.11: one wheel per version. 3.12+: one cp312-abi3 wheel covers every newer interpreter (see
 # `wheel.py-api` under [tool.scikit-build]), so 3.13+ is not built separately.
 build = ["cp310-*", "cp311-*", "cp312-*"]
-# uv creates the build and test environments (faster than pip, and the same tool the CI uses elsewhere).
-build-frontend = "build[uv]"
 test-command = "pytest {project}/tests -k \"not test_cli_subprocess\""
 test-extras = ["test"]
 test-skip = ["*universal2:arm64"]
