@@ -83,7 +83,7 @@ int main() {
     // OPTIMIZATION_NOTES.md section 1 and benchmarks/cpp/psl_structures/).
     double hostname_rate = ops_per_sec(
         [&] {
-            for (auto& h : hosts) sink += urlparser::hostname(h).suffix().size();
+            for (auto& h : hosts) sink = sink + (urlparser::hostname(h).suffix().size());
         },
         2000);
     all_ok &= check("hostname construct+suffix_of", hostname_rate * hosts.size(), 1'000'000.0);
@@ -115,7 +115,7 @@ int main() {
         [&] {
             for (auto& p : paths) {
                 urlparser::url u(std::string("https://example.com") + p);
-                sink += u.abspath().size();
+                sink = sink + (u.abspath().size());
             }
         },
         5000);
