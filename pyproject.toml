@@ -68,8 +68,12 @@ cmake.version = ">=3.15"
 wheel.packages = ["src/bindings/python/liburlparser"]
 
 # Ensure that the Python package installed is the optimized version, not the Debug version.
+# URLPARSER_SHARED=ON: the wheel ships liburlparser.so/.dylib/.dll in liburlparser/lib/ next to the
+# Python extension (RPATH $ORIGIN/lib; os.add_dll_directory on Windows). CMakeLists.txt already
+# defaults it to ON for the wheel build; it is spelled out here so it cannot flip silently.
 cmake.args = [
-    "-DCMAKE_BUILD_TYPE=Release"
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DURLPARSER_SHARED=ON",
 ]
 
 [tool.scikit-build.metadata.version]
