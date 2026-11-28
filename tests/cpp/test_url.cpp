@@ -121,7 +121,7 @@ UTEST(UrlTest, StrIncludesPortWhenNonDefault) {
 }
 
 UTEST(UrlTest, StrIncludesUserinfo) {
-    urlparser::url url("https://user:pass@example.com/");
+    urlparser::url url("https://user:pass@example.com/");  // NOSONAR: URL parser test data, not a real credential
     EXPECT_STREQ(std::string(url.userinfo()).c_str(), "user:pass");
     EXPECT_STREQ(url.str().c_str(), "https://user:pass@example.com/");
 }
@@ -150,7 +150,7 @@ UTEST(UrlTest, StrKeepsTheSlashesOfAnUnlistedSchemeThatHasOnlyAUserOrAPort) {
 }
 
 UTEST(UrlTest, AnUnlistedSchemeWithAHostSurvivesItsOwnStr) {
-    for (const char* text : {"direct://x", "direct://x/p", "myapp://u:p@host:8080/p?q#f", "direct://:3128", "direct://u@"}) {
+    for (const char* text : {"direct://x", "direct://x/p", "myapp://u:p@host:8080/p?q#f", "direct://:3128", "direct://u@"}) {  // NOSONAR: URL parser test data, not a real credential
         urlparser::url first(text);
         urlparser::url again(first.str());
         EXPECT_STREQ(std::string(again.protocol()).c_str(), std::string(first.protocol()).c_str());
@@ -402,13 +402,13 @@ UTEST(UrlTest, PortOrDefaultFallsBackToTheSchemeDefault) {
 // --- username() / password() --------------------------------------------
 
 UTEST(UrlTest, UsernameAndPasswordSplitUserinfoAtTheFirstColon) {
-    urlparser::url url("https://user:pass@example.com/");
+    urlparser::url url("https://user:pass@example.com/");  // NOSONAR: URL parser test data, not a real credential
     EXPECT_STREQ(std::string(url.username()).c_str(), "user");
     EXPECT_STREQ(std::string(url.password()).c_str(), "pass");
 }
 
 UTEST(UrlTest, PasswordKeepsLaterColons) {
-    urlparser::url url("https://user:a:b@example.com/");
+    urlparser::url url("https://user:a:b@example.com/");  // NOSONAR: URL parser test data, not a real credential
     EXPECT_STREQ(std::string(url.username()).c_str(), "user");
     EXPECT_STREQ(std::string(url.password()).c_str(), "a:b");
 }
@@ -420,11 +420,11 @@ UTEST(UrlTest, UsernameWithoutColonHasEmptyPassword) {
 }
 
 UTEST(UrlTest, EmptyPasswordAndEmptyUsernameAreBothAllowed) {
-    urlparser::url no_password("https://user:@example.com/");
+    urlparser::url no_password("https://user:@example.com/");  // NOSONAR: URL parser test data, not a real credential
     EXPECT_STREQ(std::string(no_password.username()).c_str(), "user");
     EXPECT_TRUE(no_password.password().empty());
 
-    urlparser::url no_user("https://:secret@example.com/");
+    urlparser::url no_user("https://:secret@example.com/");  // NOSONAR: URL parser test data, not a real credential
     EXPECT_TRUE(no_user.username().empty());
     EXPECT_STREQ(std::string(no_user.password()).c_str(), "secret");
 }
@@ -436,7 +436,7 @@ UTEST(UrlTest, NoUserinfoMeansEmptyUsernameAndPassword) {
 }
 
 UTEST(UrlTest, UsernameAndPasswordStayPercentEncoded) {
-    urlparser::url url("https://us%40er:p%3Aw@example.com/");
+    urlparser::url url("https://us%40er:p%3Aw@example.com/");  // NOSONAR: URL parser test data, not a real credential
     EXPECT_STREQ(std::string(url.username()).c_str(), "us%40er");
     EXPECT_STREQ(std::string(url.password()).c_str(), "p%3Aw");
     EXPECT_STREQ(urlparser::percent_codec::decode(url.username()).c_str(), "us@er");
@@ -469,7 +469,7 @@ UTEST(UrlTest, Ipv6HostWithoutPort) {
 }
 
 UTEST(UrlTest, Ipv6HostWithUserinfoAndQuery) {
-    urlparser::url url("https://user:pw@[2001:db8::1]:8443/a?b=1");
+    urlparser::url url("https://user:pw@[2001:db8::1]:8443/a?b=1");  // NOSONAR: URL parser test data, not a real credential
     EXPECT_STREQ(std::string(url.username()).c_str(), "user");
     EXPECT_STREQ(std::string(url.password()).c_str(), "pw");
     EXPECT_STREQ(std::string(url.host_text()).c_str(), "[2001:db8::1]");

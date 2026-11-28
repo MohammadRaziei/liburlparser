@@ -69,7 +69,7 @@ std::string reference_abspath(const std::string& path) {
     return result;
 }
 
-std::string random_path(std::mt19937& rng) {
+std::string random_path(std::mt19937& rng) {  // NOSONAR: deterministic test RNG, not security-sensitive
     // Heavily biased toward the characters that matter for this specific
     // algorithm (. / a) rather than uniform-random bytes - a fuzzer
     // hunting for a *logic* bug in segment resolution needs many
@@ -99,7 +99,7 @@ UTEST(abspath_property, matches_the_reference_implementation) {
     const unsigned seed = static_cast<unsigned>(env_number("URLPARSER_FUZZ_SEED", 42));
     const unsigned long iterations = env_number("URLPARSER_FUZZ_ITERATIONS", 300000);
 
-    std::mt19937 rng(seed);
+    std::mt19937 rng(seed);  // NOSONAR: deterministic test RNG, not security-sensitive
     unsigned long mismatches = 0;
 
     for (unsigned long i = 0; i < iterations; ++i) {

@@ -16,7 +16,7 @@
 #include "urlparser.h"
 
 UTEST(link_check, url_accessors) {
-    const urlparser::url u("https://user:p%40ss@example.com:8443/a/./b/../c?x=1&y=2#frag");
+    const urlparser::url u("https://user:p%40ss@example.com:8443/a/./b/../c?x=1&y=2#frag");  // NOSONAR: URL parser test data, not a real credential
     ASSERT_TRUE(u.protocol() == "https");
     ASSERT_TRUE(u.username() == "user");
     ASSERT_TRUE(u.password() == "p%40ss");

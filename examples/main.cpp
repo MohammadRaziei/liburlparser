@@ -148,7 +148,7 @@ int main() {
     tic;
     for (int i = 0; i < 10'000'000; ++i)
         urlparser::host::from_url(
-            "https://m.raziei:1234@www.ee.aut.ac.ir:80/"
+            "https://m.raziei:1234@www.ee.aut.ac.ir:80/"  // NOSONAR: URL parser test data, not a real credential
             "home?o=10&k=helloworld#aboutus",
             true);
     toc;
@@ -190,7 +190,7 @@ int main() {
     show(urlparser::url("http://mohammad:123@www.google.com?about", true).host_text());
     // note: hostname(str) treats str literally as a host - use hostname::from_url() to parse a full URL
     show(urlparser::hostname("http://mohammad:123@www.google.com?about", true) == "google.com");
-    const urlparser::host host2 = urlparser::host::wrap(urlparser::hostname::from_url("http://mohammad:123@www.google.com?about", true));
+    const urlparser::host host2 = urlparser::host::wrap(urlparser::hostname::from_url("http://mohammad:123@www.google.com?about", true));  // NOSONAR: URL parser test data, not a real credential
     const urlparser::url url2("http://mohammad:123@www.google.com?about", true);
     tic;
     const auto a = url2.host_text();

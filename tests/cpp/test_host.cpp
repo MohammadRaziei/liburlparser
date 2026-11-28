@@ -136,7 +136,7 @@ UTEST(HostTest, DefaultConstructedHostIsEmpty) {
 // --- from_url(std::string&&) overload: same result as the const& overload -
 
 UTEST(HostTest, FromUrlRvalueOverloadMatchesLvalueOverload) {
-    const std::string url = "http://mohammad:123@www.google.com/about";
+    const std::string url = "http://mohammad:123@www.google.com/about";  // NOSONAR: URL parser test data, not a real credential
 
     urlparser::hostname from_lvalue = urlparser::hostname::from_url(url, true);
     urlparser::hostname from_rvalue = urlparser::hostname::from_url(std::string(url), true);
@@ -195,7 +195,7 @@ UTEST(HostTest, ExtractHostDoesNotConfusePortWithIPv6Colons) {
 
 UTEST(HostTest, FromUrlWithPortMatchesFullUrlParserForDomainAndSuffix) {
     const std::string full_url =
-        "https://m.raziei:1234@www.ee.aut.ac.ir:80/home?o=10&k=v#frag";
+        "https://m.raziei:1234@www.ee.aut.ac.ir:80/home?o=10&k=v#frag";  // NOSONAR: URL parser test data, not a real credential
 
     urlparser::hostname h = urlparser::hostname::from_url(full_url, true);
     const auto* u_host = urlparser::url(full_url, true).host().try_hostname();
