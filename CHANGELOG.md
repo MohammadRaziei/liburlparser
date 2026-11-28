@@ -10,6 +10,8 @@ releases are short, those entries are brief.
 
 ## [Unreleased]
 
+## [2.3.2] - 2026-11-29
+
 ### Added
 - **`urlparser::bare_host(text)` (Python: `bare_host`): a host without the brackets of an IPv6 literal** (`"[::1]"` gives
   `"::1"`; any other text comes back unchanged). `host_text()` is the raw text and keeps them, which is what a `Host:`
