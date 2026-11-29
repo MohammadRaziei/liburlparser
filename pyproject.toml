@@ -41,8 +41,11 @@ liburlparser = "liburlparser.__main__:cli"
 [tool.cibuildwheel]
 # 3.10/3.11: one wheel per version. 3.12+: one cp312-abi3 wheel covers every newer interpreter (see
 # `wheel.py-api` under [tool.scikit-build]), so 3.13+ is not built separately. The exception is free-threaded
-# Python (cp313t, cp314t, ...): it has no abi3 wheel, so each free-threaded version gets its own.
-build = ["cp310-*", "cp311-*", "cp312-*", "cp313t-*", "cp314t-*", "cp315t-*"]
+# Python (cp313t, cp314t, ...): it has no abi3 wheel, so each free-threaded version gets its own. A regular 3.13+
+# interpreter keeps using the cp312-abi3 wheel. cp313t is not in this list because cibuildwheel 4.x rejects that
+# selector ("no longer supports Python 3.13 free-threading"); .github/workflows/wheels.yml builds it in a separate
+# step with cibuildwheel 3.x, which takes its selector and `enable` group from the environment.
+build = ["cp310-*", "cp311-*", "cp312-*", "cp314t-*", "cp315t-*"]
 test-command = "pytest {project}/tests -k \"not test_cli_subprocess\""
 test-extras = ["test"]
 

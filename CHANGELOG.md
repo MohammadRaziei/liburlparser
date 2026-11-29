@@ -10,6 +10,21 @@ releases are short, those entries are brief.
 
 ## [Unreleased]
 
+### Added
+- **Wheels for free-threaded Python (`cp313t`, `cp314t`, `cp315t`).** `pip install liburlparser` on a free-threaded
+  interpreter used to find no wheel (the `cp312-abi3` wheel does not install there, since the stable ABI does not cover
+  free-threaded builds), fell back to the sdist and compiled the extension on the user's machine. `[tool.cibuildwheel]
+  build` now lists `cp314t-*` and `cp315t-*`, so every platform of the wheel matrix gets a per-version free-threaded
+  wheel next to the abi3 one. `cp313t` is built by a second step of `wheels.yml` that runs cibuildwheel 3.4.1, because
+  cibuildwheel 4.x rejects that selector. A regular 3.13+ interpreter still uses the `cp312-abi3` wheel. Added the
+  `Programming Language :: Python :: Free Threading :: 2 - Beta` classifier.
+
+### Changed
+- **The extension module is declared free-threaded (`FREE_THREADED` in `nanobind_add_module`).** Without it, importing
+  `liburlparser` on a free-threaded interpreter printed a `RuntimeWarning` and switched the GIL back on for the whole
+  process. The flag has no effect on a regular build, and nanobind drops `STABLE_ABI` on a free-threaded one. The classifier
+  says Beta because thread safety is covered by a smoke test with several threads, not yet by a dedicated test suite.
+
 ## [2.3.2] - 2026-11-29
 
 ### Added
