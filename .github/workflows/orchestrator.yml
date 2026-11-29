@@ -99,13 +99,15 @@ jobs:
           user: ${{ secrets.PYPI_USERNAME }}
 
 
-  deploy-pages:
+  # Assemble the site and upload it as the `github-pages` artifact. Deploying runs in its own job below, the
+  # layout actions/deploy-pages documents: the artifact is then settled before the deploy job lists the run's
+  # artifacts, instead of being looked up in the same second it was uploaded.
+  build-pages:
     needs: [cmake]
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       pages: write
-      id-token: write
 
     steps:
     - name: Checkout repository
@@ -146,6 +148,15 @@ jobs:
       with:
         path: ./pages
 
+
+  deploy-pages:
+    needs: [build-pages]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+
+    steps:
     - name: Deploy to GitHub Pages
       id: deployment
       uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
