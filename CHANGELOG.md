@@ -10,6 +10,8 @@ releases are short, those entries are brief.
 
 ## [Unreleased]
 
+## [2.3.3] - 2026-11-29
+
 ### Added
 - **Wheels for free-threaded Python (`cp313t`, `cp314t`, `cp315t`).** `pip install liburlparser` on a free-threaded
   interpreter used to find no wheel (the `cp312-abi3` wheel does not install there, since the stable ABI does not cover
@@ -28,6 +30,12 @@ releases are short, those entries are brief.
 ## [2.3.2] - 2026-11-29
 
 ### Added
+- **Wheels for Windows Arm64 (`win_arm64`) and Linux aarch64 (`manylinux` and `musllinux`).** 2.3.1 shipped neither: the
+  wheel matrix was `ubuntu-latest`, `macos-latest` and `windows-latest`, which build x86_64 (plus the universal2 macOS
+  wheel), so `pip install liburlparser` on a Windows Arm64 PC or an Arm Linux machine fell back to the sdist and compiled
+  it (issue #5 asked for the Windows one; 1.0.0 had it). `wheels.yml` now also runs on `windows-11-arm` and
+  `ubuntu-24.04-arm`, so these wheels are built and tested natively. The universal2 macOS wheel is now tested on its arm64
+  slice too: a `test-skip` that left it out was a leftover from the time `macos-latest` was an Intel machine.
 - **`urlparser::bare_host(text)` (Python: `bare_host`): a host without the brackets of an IPv6 literal** (`"[::1]"` gives
   `"::1"`; any other text comes back unchanged). `host_text()` is the raw text and keeps them, which is what a `Host:`
   header and a rebuilt URL need. Everything that takes the host as an address or a name needs them gone: a resolver
@@ -46,6 +54,19 @@ releases are short, those entries are brief.
 - **`url::port_or_default()` is now `url::effective_port()`** (Python: `Url.effective_port`). Same behaviour: `port()` when the URL
   names one, else the default port of its scheme, else 0. The name says what the number is for (the port a connection uses) and
   is not mistaken for a pair of the other accessors. The old name is gone, not kept as an alias: it was in 2.3.0 and 2.3.1 only.
+- **The SDK inside the wheel moved to `liburlparser/sdk/`.** The package used to hold `include/`, `lib/` and `cmake/`
+  directly. It now has `sdk/include`, `sdk/lib` (with the CMake package files in `sdk/lib/cmake/liburlparser`) and
+  `sdk/bin`: the shape of an install prefix, and the layout of the httpp wheel. On Windows the DLL sits in `sdk/bin` and its
+  import library in `sdk/lib`. The extension's rpath is `$ORIGIN/sdk/lib` (`@loader_path/sdk/lib` on macOS), and
+  `__init__.py` adds `sdk/bin` to the DLL search path. `get_include_dir()`, `get_lib_dir()`, `get_cmake_dir()` and
+  `find_package(liburlparser CONFIG)` follow the move; only code that built those paths by hand breaks.
+  `-DURLPARSER_SHARED=ON` is also spelled out in the `cmake.args` of `pyproject.toml`, so the wheel cannot silently fall
+  back to a static library.
+- **Build requirements are `scikit-build-core>=0.11` and `nanobind>=2.2`** (they were 0.3.3 and 1.4.0). `wheel.py-api`
+  needs the first, `STABLE_ABI` in linked mode the second.
+- **CI.** Every GitHub Action is pinned to a full commit SHA, and Dependabot keeps the pins current. The release job waits
+  for the C++ and Python tests, the workflow token is read-only unless a job needs more, the sdist is built into a wheel as
+  a smoke test, and one failing platform no longer cancels the others.
 
 ### Fixed
 - **`url::str()` and `url::normalized()` keep the `//` of a scheme that is not in the netloc table, when the url has an
@@ -58,6 +79,10 @@ releases are short, those entries are brief.
   authority (`direct://`) is not recorded by the parser, so it is still written `direct:/`. Five tests in `test_url.cpp`
   (`StrKeepsTheSlashesOfAnUnlistedScheme...`, `AnUnlistedSchemeWithAHostSurvivesItsOwnStr`,
   `NormalizedKeepsTheSlashesOfAnUnlistedScheme...`, `StrStillWritesAColonAlone...`).
+- **A wheel built from a checkout or from the sdist on Python 3.12 or newer is tagged `cp312-abi3`.** The extension is a
+  stable-ABI module there, but the wheel was tagged `cp312-cp312`. CI set the ABI through an environment variable, so the
+  wheels on PyPI were right and only local and from-source builds were not. `wheel.py-api = "cp312"` in `pyproject.toml`
+  now does it everywhere; Python 3.10 and 3.11 still get a wheel per version.
 
 ## [2.3.1] - 2026-11-21
 
@@ -298,6 +323,9 @@ releases are short, those entries are brief.
 
 First tagged release. The history before it is mostly the setup of the wheel builds with cibuildwheel (PyPy excluded).
 
+[2.3.3]: https://github.com/mohammadraziei/liburlparser/compare/v2.3.2...v2.3.3
+[2.3.2]: https://github.com/mohammadraziei/liburlparser/compare/v2.3.1...v2.3.2
+[2.3.1]: https://github.com/mohammadraziei/liburlparser/compare/v2.2.0...v2.3.1
 [2.2.0]: https://github.com/mohammadraziei/liburlparser/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/mohammadraziei/liburlparser/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/mohammadraziei/liburlparser/compare/v1.6.1...v2.0.0

@@ -49,7 +49,7 @@
 //   - version.py (bump/tag helper)
 #define URLPARSER_VERSION_MAJOR 2
 #define URLPARSER_VERSION_MINOR 3
-#define URLPARSER_VERSION_PATCH 2
+#define URLPARSER_VERSION_PATCH 3
 
 #define URLPARSER_VERSION_ENCODE(maj,min,pat) (((maj)*10000)+((min)*100)+(pat))
 #define URLPARSER_VERSION \
