@@ -73,11 +73,15 @@ jobs:
     # cp313t (free-threaded 3.13) is the one wheel cibuildwheel 4.x no longer builds, so it comes from the 3.x series.
     # CIBW_BUILD and CIBW_ENABLE override [tool.cibuildwheel] in pyproject.toml. The output directory is the same
     # (wheelhouse/), and cibuildwheel does not clear it, so the wheels of the step above stay.
+    # cibuildwheel 3.x does not install delvewheel (4.x does), and the Windows repair command in pyproject.toml needs
+    # it, so it is installed before the build; the version is the one cibuildwheel 4.3.5 pins. 3.4.1 still needs
+    # the `cpython-freethreading` group to select cp313t, although it warns that the group is deprecated.
     - name: Build free-threaded 3.13 wheels
       uses: pypa/cibuildwheel@8d2b08b68458a16aeb24b64e68a09ab1c8e82084 # v3.4.1
       env:
         CIBW_BUILD: "cp313t-*"
         CIBW_ENABLE: "cpython-freethreading"
+        CIBW_BEFORE_BUILD_WINDOWS: "pip install delvewheel==1.13.2"
 
     - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
