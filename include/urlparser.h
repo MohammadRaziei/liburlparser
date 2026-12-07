@@ -1179,6 +1179,21 @@ URLPARSER_API std::string resolve(std::string_view base, std::string_view ref);
  */
 URLPARSER_API std::string_view bare_host(std::string_view host_text) noexcept;
 
+/**
+ * @brief `url` with `query` added to the query string it has (joined with '&'), and everything else left as it is.
+ *
+ * `url` has no query: `query` becomes it ("https://a.com/x" + "q=1" -> "https://a.com/x?q=1"). It has one: `query` follows it after
+ * a '&' ("?a=1" + "q=1" -> "?a=1&q=1"); an empty query ("?") and one that ends in '&' take `query` as it is, so no empty parameter
+ * appears. A fragment stays at the end. An empty `query` returns `url` unchanged.
+ *
+ * Both arguments are used as text: `url` is not parsed or validated (the first '#' starts the fragment, the first '?' before it
+ * the query, the delimiters of RFC 3986 §3), and `query` is not percent-encoded: encode its names and values with
+ * percent_codec::encode() or build it with build_search_params(). It is what a caller needs to put form data into a URL
+ * (`curl -G -d ...`) without a url class that can be changed: url has no setters, resolve(url, "?...") would replace the query
+ * instead of extending it and drop the fragment.
+ */
+URLPARSER_API std::string append_query(std::string_view url, std::string_view query);
+
 }  // namespace urlparser
 
 #ifdef _MSC_VER

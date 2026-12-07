@@ -10,6 +10,14 @@ releases are short, those entries are brief.
 
 ## [Unreleased]
 
+### Added
+- **`urlparser::append_query(url, query)` (Python: `append_query`): a URL with a query added to the one it has.** liburlparser could
+  read a query but not extend one: `url` has no setters, and `resolve(url, "?...")` replaces the query and drops the fragment. A caller
+  that put form data into a URL (`curl -G -d ...`) had to look for `?` and `#` itself. `append_query` joins with `&`
+  (`"?a=1"` + `"q=1"` gives `"?a=1&q=1"`; an empty `"?"` or a trailing `&` takes the query as it is), keeps the fragment at
+  the end and returns an empty `query`'s URL unchanged. Both arguments are used as text: the URL is not validated and the query is
+  not percent-encoded (`percent_codec::encode` and `build_search_params` do that).
+
 ## [2.3.3] - 2026-11-29
 
 ### Added

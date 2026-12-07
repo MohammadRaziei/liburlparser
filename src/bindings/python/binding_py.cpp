@@ -299,6 +299,12 @@ NB_MODULE(_urlparser_py, m) {
     }, "host_text"_a,
        "A host without the brackets of an IPv6 literal: bare_host('[::1]') -> '::1'. Any other text comes back unchanged. "
        "For the host of a url: bare_host(url.host_text).");
+    m.def("append_query", [](std::string_view url, std::string_view query) {
+        return urlparser::append_query(url, query);
+    }, "url"_a, "query"_a,
+       "url with query added to the query string it has (joined with '&'), the fragment kept at the end: "
+       "append_query('https://a.com/x?a=1#f', 'q=1') -> 'https://a.com/x?a=1&q=1#f'. Both are used as text: "
+       "url is not validated and query is not percent-encoded.");
     m.def("resolve", [](std::string_view base, std::string_view ref) {
         return urlparser::resolve(base, ref);
     }, "base"_a, "ref"_a,

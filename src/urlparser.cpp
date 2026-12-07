@@ -1747,6 +1747,22 @@ std::ostream& operator<<(std::ostream& os, const urlparser::ipv6& dt) {
 
 std::string_view urlparser::bare_host(std::string_view host_text) noexcept { return strip_ip_brackets(host_text); }
 
+std::string urlparser::append_query(std::string_view url, std::string_view query) {
+    if (query.empty()) return std::string(url);
+    const size_t hash = url.find('#');
+    const std::string_view head = url.substr(0, hash); // everything before the fragment (all of it when there is none)
+    const std::string_view fragment = hash == std::string_view::npos ? std::string_view() : url.substr(hash);
+    std::string out;
+    out.reserve(url.size() + query.size() + 1);
+    out.append(head);
+    const size_t mark = head.find('?');
+    if (mark == std::string_view::npos) out.push_back('?');
+    else if (mark + 1 != head.size() && head.back() != '&') out.push_back('&'); // "u?" and "u?a=1&" take the query as it is
+    out.append(query);
+    out.append(fragment);
+    return out;
+}
+
 // --- host classification (hostname / ipv4 / ipv6) -----------------------
 
 urlparser::host::host(std::string_view host_text, bool ignore_www) noexcept {
