@@ -380,10 +380,12 @@ class URLPARSER_API psl {
  * integer instruction; there's no PSL, no subdomain/domain/suffix, and no
  * family tag to branch on the way a combined IPv4-or-IPv6 type would need.
  *
- * Parsing/formatting use the platform's own inet_pton/inet_ntop (POSIX) or
- * InetPtonA/InetNtopA (Windows) rather than hand-written: even IPv4's text
- * format has edge cases (leading zeros, legacy octal/hex octets) better
- * left to a battle-tested implementation than re-derived here.
+ * Parsing is a strict, platform-independent dotted-quad grammar: exactly
+ * four decimal octets 0-255 separated by '.', no leading zeros, and none of
+ * the legacy shorthand or octal/hex forms ("1.2.3", "1", "01.2.3.4",
+ * "0x7f.1"). The platform's own parsers disagree on those (Windows'
+ * WSAStringToAddress accepts them, inet_pton does not), so the same text
+ * must not be left to whichever one the build happens to use.
  */
 class URLPARSER_API ipv4 {
    public:
@@ -471,11 +473,10 @@ class URLPARSER_API ipv4 {
  * low64()) since C++ has no portable 128-bit integer - arithmetic is two
  * native 64-bit add-with-carry operations, not a byte-array loop.
  *
- * Parsing/formatting use the platform's own inet_pton/inet_ntop (POSIX) or
- * InetPtonA/InetNtopA (Windows): IPv6's text format (:: compression,
- * embedded IPv4 tails, zone IDs on some platforms) has enough edge cases
- * that a hand-written parser is far more likely to introduce bugs than to
- * avoid them.
+ * Parsing and formatting are done by the library itself, not by the
+ * platform's inet_pton/inet_ntop, so the accepted grammar (:: compression,
+ * embedded IPv4 tails) and the canonical RFC 5952 output (lowercase,
+ * longest zero run compressed) are identical on every platform.
  */
 class URLPARSER_API ipv6 {
    public:

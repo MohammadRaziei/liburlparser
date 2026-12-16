@@ -233,8 +233,8 @@ hand-written wrappers around the internal variant; `.variant()` gives
 direct access to it for `std::visit` or structured, exhaustive handling.
 
 `host`'s own constructor does the classification: try `ipv4::is_valid()`,
-then `ipv6::is_valid()` (both just call the platform's own `inet_pton`/
-`InetPtonA` — see §4.1), and fall back to `hostname` if neither matches.
+then `ipv6::is_valid()` (both use the library's own parsers — see §4.1),
+and fall back to `hostname` if neither matches.
 `url::ensure_host()` calls exactly this constructor, once, the first time
 `.host()` is requested.
 
@@ -303,21 +303,22 @@ actual measurement:
   extension, not something this library depends on given it also targets
   MSVC).
 
-### 4.1 Parsing: the platform's own `inet_pton`/`inet_ntop`, not hand-written
+### 4.1 Parsing: library-owned and strict, not the platform's `inet_pton`
 
 IPv4's text format has more edge cases than "four dot-separated numbers"
-(leading zeros, legacy octal/hex octets in some parsers), and IPv6's has
-many more (`::` compression, embedded IPv4 tails like `::ffff:192.0.2.1`,
-zone IDs on some platforms). `ipv4`'s/`ipv6`'s constructors and their
-`is_valid()` counterparts call `inet_pton` (POSIX, `<arpa/inet.h>`) or
-`InetPtonA` (Windows, `<ws2tcpip.h>`) instead of re-deriving that grammar
-by hand; formatting back to text uses the matching `inet_ntop`/`InetNtopA`,
-which also guarantees RFC 5952 canonical form (lowercase, `::`-compressed)
-for `ipv6::str()` for free. This is the same "prefer the platform/stdlib
-over hand-rolled parsing" instinct behind using `std::from_chars` for port
-numbers (§5) — IPv6 in particular is exactly the kind of grammar where a
-hand-written parser is far more likely to introduce a subtle bug than to
-avoid one.
+(leading zeros, shorthand like `1.2.3`, legacy octal/hex octets), and the
+platform parsers disagree about them: Windows' `WSAStringToAddress` accepts
+`1.2.3`, `1`, `01.2.3.4` and `0x7f.1`, while `inet_pton` on Linux and macOS
+takes four decimal parts only. The same text must give the same answer on
+every platform, so `ipv4`'s/`ipv6`'s constructors and their `is_valid()`
+counterparts use the library's own parsers (`parse_ipv4`, `parse_ipv6`)
+instead of `inet_pton`/`InetPtonA`. The IPv4 grammar is strict: exactly four
+decimal octets 0-255, no leading zeros, nothing else in the string.
+Formatting back to text is also done by the library, which produces the
+RFC 5952 canonical form (lowercase, longest zero run `::`-compressed) for
+`ipv6::str()`. The strict IPv4 shapes are pinned by tests in
+`tests/cpp/test_host.cpp`, so a change in behavior shows up on every
+platform CI runs on.
 
 ### 4.2 A URL's host span includes IPv6's brackets, on purpose
 
@@ -326,7 +327,7 @@ brackets included — for a bracketed IPv6 URL, rather than stripping them.
 This matches RFC 3986's own `IP-literal = "[" ( IPv6address / IPvFuture )
 "]"` grammar: the brackets are part of the host component. `ipv6`'s
 constructor and `is_valid()` strip them internally before handing the text
-to `inet_pton` (which doesn't understand brackets itself), so callers
+to the IPv6 parser (which doesn't understand brackets itself), so callers
 never need to think about this either way — `ipv6("[::1]")` and
 `ipv6("::1")` produce the identical address.
 

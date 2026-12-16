@@ -328,6 +328,56 @@ UTEST(Ipv4Test, IsValidRejectsGarbageAndHostnames) {
     EXPECT_FALSE(urlparser::ipv4::is_valid("999.1.1.1"));
 }
 
+// Only a strict dotted quad is IPv4. Windows' own parser (WSAStringToAddress)
+// also takes shorthand, leading zeros and hex/octal parts, inet_pton does not;
+// the answer must be the same on every platform.
+UTEST(Ipv4Test, IsValidIsStrictDottedQuad) {
+    EXPECT_TRUE(urlparser::ipv4::is_valid("0.0.0.0"));
+    EXPECT_TRUE(urlparser::ipv4::is_valid("255.255.255.255"));
+    EXPECT_TRUE(urlparser::ipv4::is_valid("10.0.0.1"));
+    EXPECT_TRUE(urlparser::ipv4::is_valid("192.168.100.200"));
+
+    // Shorthand and integer forms.
+    EXPECT_FALSE(urlparser::ipv4::is_valid("1"));
+    EXPECT_FALSE(urlparser::ipv4::is_valid("1.2"));
+    EXPECT_FALSE(urlparser::ipv4::is_valid("1.2.3"));
+    EXPECT_FALSE(urlparser::ipv4::is_valid("2130706433"));
+    // Leading zeros (octal in some parsers).
+    EXPECT_FALSE(urlparser::ipv4::is_valid("01.2.3.4"));
+    EXPECT_FALSE(urlparser::ipv4::is_valid("1.2.3.04"));
+    EXPECT_FALSE(urlparser::ipv4::is_valid("00.0.0.0"));
+    EXPECT_FALSE(urlparser::ipv4::is_valid("127.0.0.001"));
+    // Hex parts.
+    EXPECT_FALSE(urlparser::ipv4::is_valid("0x7f.1"));
+    EXPECT_FALSE(urlparser::ipv4::is_valid("0x7f.0.0.1"));
+    EXPECT_FALSE(urlparser::ipv4::is_valid("0x7f000001"));
+    // Range and length of an octet.
+    EXPECT_FALSE(urlparser::ipv4::is_valid("256.0.0.1"));
+    EXPECT_FALSE(urlparser::ipv4::is_valid("1.2.3.1000"));
+    EXPECT_FALSE(urlparser::ipv4::is_valid("1.2.3.-4"));
+    EXPECT_FALSE(urlparser::ipv4::is_valid("+1.2.3.4"));
+    // Separators and stray characters.
+    EXPECT_FALSE(urlparser::ipv4::is_valid(".1.2.3"));
+    EXPECT_FALSE(urlparser::ipv4::is_valid("1..2.3"));
+    EXPECT_FALSE(urlparser::ipv4::is_valid("1.2.3."));
+    EXPECT_FALSE(urlparser::ipv4::is_valid(" 1.2.3.4"));
+    EXPECT_FALSE(urlparser::ipv4::is_valid("1.2.3.4 "));
+    EXPECT_FALSE(urlparser::ipv4::is_valid("1.2.3.4\n"));
+    EXPECT_FALSE(urlparser::ipv4::is_valid("1.2.3.4/24"));
+    EXPECT_FALSE(urlparser::ipv4::is_valid("1.2.3.4:80"));
+    // An IPv4-mapped IPv6 text is not an IPv4 address.
+    EXPECT_FALSE(urlparser::ipv4::is_valid("::ffff:1.2.3.4"));
+}
+
+UTEST(Ipv4Test, ConstructorThrowsOnNonStrictForms) {
+    for (const char* bad : {"1.2.3", "01.2.3.4", "0x7f.1", "256.0.0.1"}) {
+        bool threw = false;
+        try { urlparser::ipv4 a(bad); (void)a; }
+        catch (const std::invalid_argument&) { threw = true; }
+        EXPECT_TRUE(threw);
+    }
+}
+
 UTEST(Ipv4Test, ConstructorThrowsOnGarbage) {
     bool threw = false;
     try { urlparser::ipv4 bad("not-an-ip"); (void)bad; }
