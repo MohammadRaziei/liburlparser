@@ -10,6 +10,8 @@ releases are short, those entries are brief.
 
 ## [Unreleased]
 
+## [2.3.4] - 2026-12-17
+
 ### Added
 - **`urlparser::append_query(url, query)` (Python: `append_query`): a URL with a query added to the one it has.** liburlparser could
   read a query but not extend one: `url` has no setters, and `resolve(url, "?...")` replaces the query and drops the fragment. A caller
@@ -18,9 +20,15 @@ releases are short, those entries are brief.
   the end and returns an empty `query`'s URL unchanged. Both arguments are used as text: the URL is not validated and the query is
   not percent-encoded (`percent_codec::encode` and `build_search_params` do that).
 
+### Changed
+- **The documentation of `ipv4` and `ipv6` now describes the library's own parsers.** The comments in `urlparser.h` and
+  `ARCHITECTURE.md` still said that the platform's `inet_pton` / `InetPtonA` did the parsing. C++ tests were added for the
+  strict IPv4 form (four decimal octets, no leading zeros, no shorthand or hex). The parsers themselves are the same as in
+  2.3.3.
+
 ### Removed
 - **Wheels for free-threaded Python 3.13 (`cp313t`).** Free-threading was experimental in 3.13, and cibuildwheel 4.x no
-  longer builds it. There is no prebuilt wheel for that interpreter from the next release on, so `pip` falls back to the
+  longer builds it. There is no prebuilt wheel for that interpreter from this release on, so `pip` falls back to the
   sdist and compiles the extension. The `cp314t` and `cp315t` wheels and the regular wheels stay.
 
 ## [2.3.3] - 2026-11-29
@@ -336,6 +344,7 @@ releases are short, those entries are brief.
 
 First tagged release. The history before it is mostly the setup of the wheel builds with cibuildwheel (PyPy excluded).
 
+[2.3.4]: https://github.com/mohammadraziei/liburlparser/compare/v2.3.3...v2.3.4
 [2.3.3]: https://github.com/mohammadraziei/liburlparser/compare/v2.3.2...v2.3.3
 [2.3.2]: https://github.com/mohammadraziei/liburlparser/compare/v2.3.1...v2.3.2
 [2.3.1]: https://github.com/mohammadraziei/liburlparser/compare/v2.2.0...v2.3.1
