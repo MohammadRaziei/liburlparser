@@ -18,6 +18,11 @@ releases are short, those entries are brief.
   the end and returns an empty `query`'s URL unchanged. Both arguments are used as text: the URL is not validated and the query is
   not percent-encoded (`percent_codec::encode` and `build_search_params` do that).
 
+### Removed
+- **Wheels for free-threaded Python 3.13 (`cp313t`).** Free-threading was experimental in 3.13, and cibuildwheel 4.x no
+  longer builds it. There is no prebuilt wheel for that interpreter from the next release on, so `pip` falls back to the
+  sdist and compiles the extension. The `cp314t` and `cp315t` wheels and the regular wheels stay.
+
 ## [2.3.3] - 2026-11-29
 
 ### Added
