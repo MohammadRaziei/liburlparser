@@ -68,7 +68,7 @@ jobs:
     # on the macOS and Windows hosts ("AssertionError: uv not found"), and the build time is dominated by
     # compiling C++, not by environment setup.
     - name: Build wheels
-      uses: pypa/cibuildwheel@v4.3.5
+      uses: pypa/cibuildwheel@v4.4.0
 
     - uses: actions/upload-artifact@v7.0.2
       with:
