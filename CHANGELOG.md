@@ -11,6 +11,7 @@ releases are short, those entries are brief.
 ## [Unreleased]
 
 ### Changed
+- `version.py` is replaced by [connective](https://github.com/zerocost-dev/connective) (`cnv version`).
 - Used as a dependency (`add_subdirectory`, FetchContent), the C++ library no longer requires a Python interpreter
   and no longer forces `CMAKE_BUILD_TYPE=Release` on the parent project.
 

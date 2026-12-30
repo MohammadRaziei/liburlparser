@@ -158,3 +158,11 @@ exclude = ["third_party", "tests/utest"]
 "tests/**" = ["F841", "ARG001", "PT004"]
 "src/**/__main__.py" = ["T20", "ARG001"]
 "src/**/core.py" = ["ARG001", "F401"]
+
+# Version, build, test and dist commands: https://github.com/zerocost-dev/connective (`cnv version`, `cnv test`, ...).
+[tool.connective]
+schema = 1
+
+[tool.connective.version]
+file = "include/urlparser.h"
+prefix = "URLPARSER_"

@@ -28,7 +28,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          export version_string="$(python version.py | tr -d '\n')"
+          export version_string="$(pipx run --spec "connective>=0.15.1" connective version | tr -d '\n')"
           echo "version_string=${version_string}" | tee -a "$GITHUB_OUTPUT"
           if [[ "${GITHUB_REF}" =~ ^refs/tags/v.*$ ]]; then
             TAG_NAME="${GITHUB_REF#refs/tags/}"

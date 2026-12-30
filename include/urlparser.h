@@ -46,7 +46,7 @@
 // Single source of truth for the project version. Read by:
 //   - cmake/DynamicVersion.cmake (sets PROJECT_VERSION for the CMake build)
 //   - pyproject.toml's [tool.scikit-build.metadata.version] regex provider
-//   - version.py (bump/tag helper)
+//   - connective (`cnv version`: bump/tag helper)
 #define URLPARSER_VERSION_MAJOR 2
 #define URLPARSER_VERSION_MINOR 3
 #define URLPARSER_VERSION_PATCH 4

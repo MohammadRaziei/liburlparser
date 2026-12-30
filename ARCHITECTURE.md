@@ -552,5 +552,5 @@ some of this *is* a real, intentional API break:
 - The **version macros** (`URLPARSER_VERSION_MAJOR/MINOR/PATCH`) remain the
   single source of truth for the project's version, read by CMake
   (`cmake/DynamicVersion.cmake`), by `pyproject.toml`'s
-  `scikit_build_core.metadata.regex` provider, and by `version.py` — one
+  `scikit_build_core.metadata.regex` provider, and by `connective` (`cnv version`) — one
   place to bump, three consumers.
