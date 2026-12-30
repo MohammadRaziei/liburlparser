@@ -10,6 +10,10 @@ releases are short, those entries are brief.
 
 ## [Unreleased]
 
+### Changed
+- Used as a dependency (`add_subdirectory`, FetchContent), the C++ library no longer requires a Python interpreter
+  and no longer forces `CMAKE_BUILD_TYPE=Release` on the parent project.
+
 ## [2.3.4] - 2026-12-17
 
 ### Added

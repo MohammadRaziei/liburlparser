@@ -17,7 +17,8 @@ extract_version_string(
 )
 
 
-if(NOT CMAKE_BUILD_TYPE)
+# Only as the top-level project: a consumer chooses its own build type.
+if(NOT CMAKE_BUILD_TYPE AND CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
 
@@ -63,7 +64,10 @@ option(URLPARSER_SHARED "Build liburlparser as a shared library" ${URLPARSER_SKB
 # percent_codec, idna, resolve) is unaffected.
 option(URLPARSER_PSL "Embed the Public Suffix List" ON)
 
-find_package(Python3 REQUIRED COMPONENTS Interpreter)
+# Python is needed for the bindings and for the top-level project (tests, docs), not to use the C++ library as a dependency.
+if(URLPARSER_SKBUILD OR BUILD_PYTHON OR CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+endif()
 
 if(URLPARSER_SKBUILD)
     set(PYTHON_PROJECT_NAME "${SKBUILD_PROJECT_NAME}")
