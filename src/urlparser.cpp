@@ -517,7 +517,7 @@ urlparser::url::url(std::string_view url, const bool ignore_www)
     }
 
     // Search for the netloc.
-    if ((url.length() - position) >= 1 && url[position] == '/' &&
+    if ((url.length() - position) >= 2 && url[position] == '/' &&
         url[position + 1] == '/') {
         // Skip the '//'.
         position += 2;

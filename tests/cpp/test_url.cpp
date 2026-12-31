@@ -512,3 +512,9 @@ UTEST(UrlTest, ConvertsImplicitlyFromStringLiteralAndStdString) {
     EXPECT_STREQ(describe_url(std::string_view("http://example.com")).c_str(), "http|example.com|80");
     EXPECT_STREQ(describe_url(static_cast<const char*>(nullptr)).c_str(), "||0");
 }
+
+// "scheme:/" leaves one character after the scheme: looking for "//" must not read past the end.
+UTEST(url, a_single_slash_after_the_scheme_is_not_read_past_the_end) {
+    urlparser::url parsed("direct:/");
+    ASSERT_TRUE(std::string(parsed.protocol()) == "direct");
+}
