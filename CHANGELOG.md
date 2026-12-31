@@ -10,6 +10,14 @@ releases are short, those entries are brief.
 
 ## [Unreleased]
 
+## [2.3.6] - 2026-12-31
+
+### Fixed
+- A URL that ends one character after its scheme (`direct:/`) no longer makes the parser read past the end of the text. Builds
+  with `_GLIBCXX_ASSERTIONS` (the default of unoptimised builds with GCC 15) aborted there.
+
+## [2.3.5] - 2026-12-30
+
 ### Changed
 - `version.py` is replaced by [connective](https://github.com/zerocost-dev/connective) (`cnv version`).
 - Used as a dependency (`add_subdirectory`, FetchContent), the C++ library no longer requires a Python interpreter
@@ -349,6 +357,8 @@ releases are short, those entries are brief.
 
 First tagged release. The history before it is mostly the setup of the wheel builds with cibuildwheel (PyPy excluded).
 
+[2.3.6]: https://github.com/mohammadraziei/liburlparser/compare/v2.3.5...v2.3.6
+[2.3.5]: https://github.com/mohammadraziei/liburlparser/compare/v2.3.4...v2.3.5
 [2.3.4]: https://github.com/mohammadraziei/liburlparser/compare/v2.3.3...v2.3.4
 [2.3.3]: https://github.com/mohammadraziei/liburlparser/compare/v2.3.2...v2.3.3
 [2.3.2]: https://github.com/mohammadraziei/liburlparser/compare/v2.3.1...v2.3.2
