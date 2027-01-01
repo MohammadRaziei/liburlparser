@@ -10,6 +10,12 @@ releases are short, those entries are brief.
 
 ## [Unreleased]
 
+## [2.3.7] - 2027-01-01
+
+### Fixed
+- A wheel of a project that builds liburlparser as a shared subproject no longer holds three copies of the library
+  (`liburlparser.so`, `.so.2`, `.so.2.3.6`): any wheel build now installs a single unversioned file.
+
 ## [2.3.6] - 2026-12-31
 
 ### Fixed
@@ -357,6 +363,7 @@ releases are short, those entries are brief.
 
 First tagged release. The history before it is mostly the setup of the wheel builds with cibuildwheel (PyPy excluded).
 
+[2.3.7]: https://github.com/mohammadraziei/liburlparser/compare/v2.3.6...v2.3.7
 [2.3.6]: https://github.com/mohammadraziei/liburlparser/compare/v2.3.5...v2.3.6
 [2.3.5]: https://github.com/mohammadraziei/liburlparser/compare/v2.3.4...v2.3.5
 [2.3.4]: https://github.com/mohammadraziei/liburlparser/compare/v2.3.3...v2.3.4
