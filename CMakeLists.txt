@@ -159,9 +159,10 @@ if(URLPARSER_SHARED)
     add_library(urlparser SHARED ${SOURCES})
     # dllexport while compiling the library itself; consumers get dllimport.
     target_compile_definitions(urlparser PRIVATE URLPARSER_BUILDING)
-    if(NOT URLPARSER_SKBUILD)
+    if(NOT DEFINED SKBUILD)
         # A plain install gets the usual liburlparser.so.2 -> liburlparser.so.2.3.0
-        # chain; the wheel keeps one plain file (no symlinks inside a wheel).
+        # chain. A wheel cannot hold symlinks, so any wheel build (ours, or that of a
+        # project building us as a subproject) keeps one plain file.
         set_target_properties(urlparser PROPERTIES
             VERSION ${PROJECT_VERSION}
             SOVERSION ${PROJECT_VERSION_MAJOR})
